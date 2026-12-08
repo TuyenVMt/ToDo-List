@@ -52,7 +52,7 @@
  
 ---
  
-## 🛠 Công nghệ sử dụng
+## Công nghệ sử dụng
  
 | Thành phần | Công nghệ |
 |------------|-----------|
@@ -91,7 +91,7 @@ ToDoList/
  
 ---
  
-## 🗄 Thiết kế cơ sở dữ liệu
+## Thiết kế cơ sở dữ liệu
  
 Cơ sở dữ liệu **`todo_app`** (MySQL, InnoDB, `utf8mb4_unicode_ci`) gồm 8 bảng:
  
@@ -255,7 +255,7 @@ Truy cập: `http://localhost:3000`
  
 ---
  
-## 🔌 API
+## API
  
 | Phương thức | Đường dẫn | Mô tả |
 |-------------|-----------|-------|
@@ -292,7 +292,7 @@ POST /api/tasks
  
 ---
  
-## 🗓 Kế hoạch thực hiện
+## Kế hoạch thực hiện
  
 | Giai đoạn | Nội dung | Trạng thái |
 |-----------|----------|------------|
