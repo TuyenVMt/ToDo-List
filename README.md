@@ -1,10 +1,10 @@
-# 📝 ToDo List Web App
+# ToDo List Web
  
 Ứng dụng web quản lý công việc cá nhân. Người dùng có thể tạo, theo dõi và hoàn thành công việc hằng ngày một cách đơn giản, trực quan.
  
 ---
  
-## 📌 Mục lục
+## Mục lục
  
 1. [Giới thiệu](#-giới-thiệu)
 2. [Chức năng](#-chức-năng)
@@ -19,7 +19,7 @@
  
 ---
  
-## 📖 Giới thiệu
+## Giới thiệu
  
 **ToDo List Web App** giúp người dùng quản lý công việc: thêm việc mới, đặt hạn chót, phân loại, đánh dấu hoàn thành và theo dõi tiến độ.
  
@@ -30,7 +30,7 @@
  
 ---
  
-## ✨ Chức năng
+## Chức năng
  
 ### Chức năng chính (MVP)
 - [x] Thêm công việc mới
@@ -63,7 +63,7 @@
  
 ---
  
-## 📂 Cấu trúc thư mục
+## Cấu trúc thư mục
  
 ```
 ToDoList/
@@ -208,7 +208,7 @@ Chỉ mục: `idx_remind (is_sent, remind_at)`.
  
 ---
  
-## 🚀 Cài đặt và chạy dự án
+## Cài đặt và chạy dự án
  
 ### Yêu cầu
 - [Node.js](https://nodejs.org/) (phiên bản 18 trở lên)
@@ -307,7 +307,7 @@ POST /api/tasks
  
 ---
  
-## 🔮 Hướng phát triển
+## Hướng phát triển
  
 - Thông báo nhắc nhở khi công việc sắp đến hạn
 - Giao diện tối (dark mode)
@@ -316,10 +316,10 @@ POST /api/tasks
  
 ---
  
-## 👤 Tác giả
+## Tác giả
  
 - **Họ tên:** Vũ Mạnh Tuyên
 - **MSSV:** 202416644
-- **Lớp / Môn học:** Project I
+- **Môn học:** Project I
 - **Giảng viên hướng dẫn:** Nông Đức Huy
  
