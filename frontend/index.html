@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToDo List — Quản lý công việc cá nhân</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- ================= AUTH VIEW ================= -->
+  <section id="auth-view" class="auth-view hidden">
+    <div class="auth-container">
+      <div class="auth-hero">
+        <div class="brand-badge">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+        </div>
+        <h1>ToDo List</h1>
+        <p class="auth-tagline" data-i18n="auth_tagline">Quản lý công việc thông minh, rõ ràng và hiệu quả mỗi ngày.</p>
+        <ul class="auth-features">
+          <li>✓ Phân loại theo danh mục &amp; nhãn màu trực quan</li>
+          <li>✓ Theo dõi hạn chót, mức ưu tiên &amp; công việc con</li>
+          <li>✓ Chế độ Danh sách &amp; Bảng Kanban kéo thả</li>
+          <li>✓ Nhắc việc tự động &amp; giao diện Sáng / Tối</li>
+        </ul>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Đăng ký</button>
+        </div>
+
+        <div id="auth-error" class="alert alert-error hidden" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" autocomplete="on">
+          <div class="form-group">
+            <label for="login-identifier">Tên đăng nhập hoặc Email</label>
+            <input type="text" id="login-identifier" name="identifier" placeholder="vd: tuyenvu hoặc email@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Mật khẩu</label>
+            <input type="password" id="login-password" name="password" placeholder="Nhập mật khẩu..." required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Đăng nhập</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden" autocomplete="on">
+          <div class="form-group">
+            <label for="reg-fullname">Họ và tên</label>
+            <input type="text" id="reg-fullname" name="full_name" placeholder="vd: Vũ Mạnh Tuyên" maxlength="100" />
+          </div>
+          <div class="form-group">
+            <label for="reg-username">Tên đăng nhập *</label>
+            <input type="text" id="reg-username" name="username" placeholder="vd: tuyenvu" minlength="3" maxlength="50" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email *</label>
+            <input type="email" id="reg-email" name="email" placeholder="vd: tuyen@example.com" maxlength="100" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Mật khẩu *</label>
+            <input type="password" id="reg-password" name="password" placeholder="Tối thiểu 6 ký tự" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="register-submit-btn">Tạo tài khoản</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= APP SHELL ================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </span>
+          <span class="brand-name">ToDo List</span>
+        </div>
+        <div class="sidebar-header-actions">
+          <button type="button" id="btn-reminders" class="icon-btn" title="Lịch nhắc việc">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span id="reminder-badge" class="dot-badge hidden"></span>
+          </button>
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="Đổi giao diện Sáng / Tối">
+            <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <button type="button" class="nav-item active" data-view="all">
+            <span class="nav-label"><span class="nav-emoji">📋</span> <span data-i18n="nav_all">Tất cả công việc</span></span>
+            <span class="nav-count" id="count-all">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="today">
+            <span class="nav-label"><span class="nav-emoji">☀️</span> <span data-i18n="nav_today">Hôm nay</span></span>
+            <span class="nav-count" id="count-today">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="upcoming">
+            <span class="nav-label"><span class="nav-emoji">📅</span> <span data-i18n="nav_upcoming">7 ngày tới</span></span>
+            <span class="nav-count" id="count-upcoming">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="overdue">
+            <span class="nav-label"><span class="nav-emoji">⏰</span> <span data-i18n="nav_overdue">Quá hạn</span></span>
+            <span class="nav-count danger" id="count-overdue">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="archived">
+            <span class="nav-label"><span class="nav-emoji">📦</span> <span data-i18n="nav_archived">Lưu trữ</span></span>
+            <span class="nav-count" id="count-archived">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="trash">
+            <span class="nav-label"><span class="nav-emoji">🗑️</span> <span data-i18n="nav_trash">Thùng rác</span></span>
+            <span class="nav-count" id="count-trash">0</span>
+          </button>
+        </div>
+
+        <!-- Categories -->
+        <div class="nav-section">
+          <div class="nav-section-header">
+            <span data-i18n="section_categories">Danh mục</span>
+            <button type="button" id="btn-add-category" class="icon-btn-sm" title="Thêm danh mục">+</button>
+          </div>
+          <div id="sidebar-categories" class="nav-list"></div>
+        </div>
+
+        <!-- Tags -->
+        <div class="nav-section">
+          <div class="nav-section-header">
+            <span data-i18n="section_tags">Nhãn (Tags)</span>
+            <button type="button" id="btn-add-tag" class="icon-btn-sm" title="Thêm nhãn">+</button>
+          </div>
+          <div id="sidebar-tags" class="tag-cloud"></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card" id="btn-open-settings" title="Cài đặt & Hồ sơ">
+          <div id="user-avatar" class="user-avatar">U</div>
+          <div class="user-info">
+            <div id="user-display-name" class="user-name">Người dùng</div>
+            <div id="user-email" class="user-email">user@example.com</div>
+          </div>
+        </div>
+        <button type="button" id="btn-logout" class="icon-btn" title="Đăng xuất">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-menu-toggle" class="icon-btn mobile-only" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h2 id="view-title" class="view-title">Tất cả công việc</h2>
+            <p id="view-subtitle" class="view-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" id="search-input" placeholder="Tìm kiếm công việc..." />
+          </div>
+
+          <div class="layout-switch" role="group" aria-label="Chế độ hiển thị">
+            <button type="button" class="layout-btn active" data-layout="list" title="Chế độ danh sách">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+            </button>
+            <button type="button" class="layout-btn" data-layout="board" title="Chế độ bảng Kanban">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="5" height="18" rx="1" />
+                <rect x="10" y="3" width="5" height="12" rx="1" />
+                <rect x="17" y="3" width="5" height="15" rx="1" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" id="btn-new-task" class="btn btn-primary">
+            <span>+</span>
+            <span data-i18n="btn_new_task">Thêm việc</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Stats Bar -->
+      <section id="stats-bar" class="stats-bar">
+        <div class="stat-card">
+          <span class="stat-label" data-i18n="stat_total">Tổng công việc</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label" data-i18n="stat_todo">Cần làm</span>
+          <strong class="stat-value text-slate" id="stat-todo">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label" data-i18n="stat_in_progress">Đang làm</span>
+          <strong class="stat-value text-blue" id="stat-in-progress">0</strong>
+        </div>
+        <div class="stat-card stat-progress-card">
+          <div class="stat-progress-top">
+            <span class="stat-label" data-i18n="stat_done">Hoàn thành</span>
+            <strong class="stat-value text-green" id="stat-done">0 (0%)</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="stat-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & Sort Bar -->
+      <section class="toolbar">
+        <div class="filter-pills" id="status-filter-pills">
+          <button type="button" class="pill active" data-status="">Tất cả</button>
+          <button type="button" class="pill" data-status="todo">Cần làm</button>
+          <button type="button" class="pill" data-status="in_progress">Đang làm</button>
+          <button type="button" class="pill" data-status="done">Hoàn thành</button>
+        </div>
+
+        <div class="toolbar-controls">
+          <select id="filter-priority" class="select-input" aria-label="Lọc theo mức ưu tiên">
+            <option value="">Mọi mức ưu tiên</option>
+            <option value="high">Ưu tiên: Cao</option>
+            <option value="medium">Ưu tiên: Trung bình</option>
+            <option value="low">Ưu tiên: Thấp</option>
+          </select>
+
+          <select id="sort-select" class="select-input" aria-label="Sắp xếp">
+            <option value="position">Sắp xếp: Thủ công</option>
+            <option value="due_date_asc">Hạn chót: Gần nhất</option>
+            <option value="due_date_desc">Hạn chót: Xa nhất</option>
+            <option value="priority_desc">Ưu tiên: Cao → Thấp</option>
+            <option value="priority_asc">Ưu tiên: Thấp → Cao</option>
+            <option value="created_desc">Mới tạo nhất</option>
+            <option value="created_asc">Cũ nhất</option>
+          </select>
+
+          <button type="button" id="btn-empty-trash" class="btn btn-danger btn-sm hidden">Dọn sạch thùng rác</button>
+        </div>
+      </section>
+
+      <!-- Active Filter Chips -->
+      <div id="active-filters" class="active-filters hidden"></div>
+
+      <!-- Quick Add Bar -->
+      <form id="quick-add-form" class="quick-add-form">
+        <span class="quick-add-icon">+</span>
+        <input type="text" id="quick-add-title" placeholder="Thêm nhanh công việc mới... (nhấn Enter để lưu)" maxlength="255" required />
+        <select id="quick-add-category" class="quick-select" title="Danh mục">
+          <option value="">Không danh mục</option>
+        </select>
+        <select id="quick-add-priority" class="quick-select" title="Mức ưu tiên">
+          <option value="medium">Trung bình</option>
+          <option value="high">Cao</option>
+          <option value="low">Thấp</option>
+        </select>
+        <input type="datetime-local" id="quick-add-due" class="quick-date" title="Hạn chót" />
+        <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
+      </form>
+
+      <!-- Tasks Container (List or Board) -->
+      <section id="tasks-container" class="tasks-container"></section>
+    </main>
+  </div>
+
+  <!-- ================= TASK MODAL (CREATE / EDIT / SUBTASKS / REMINDERS) ================= -->
+  <div id="task-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+    <div class="modal-backdrop" data-close-modal="task-modal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="task-modal-title">Thêm công việc mới</h3>
+        <button type="button" class="icon-btn" data-close-modal="task-modal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="task-form">
+          <input type="hidden" id="task-id" />
+          <div class="form-group">
+            <label for="task-title">Tiêu đề công việc *</label>
+            <input type="text" id="task-title" placeholder="vd: Hoàn thành báo cáo Project I" maxlength="255" required />
+          </div>
+
+          <div class="form-group">
+            <label for="task-description">Mô tả chi tiết</label>
+            <textarea id="task-description" rows="3" placeholder="Ghi chú, yêu cầu hoặc tài liệu liên quan..."></textarea>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="task-status">Trạng thái</label>
+              <select id="task-status">
+                <option value="todo">Cần làm</option>
+                <option value="in_progress">Đang làm</option>
+                <option value="done">Hoàn thành</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="task-priority">Mức ưu tiên</label>
+              <select id="task-priority">
+                <option value="low">Thấp</option>
+                <option value="medium" selected>Trung bình</option>
+                <option value="high">Cao</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="task-category">Danh mục</label>
+              <select id="task-category">
+                <option value="">Không danh mục</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="task-start-date">Ngày bắt đầu</label>
+              <input type="datetime-local" id="task-start-date" />
+            </div>
+            <div class="form-group">
+              <label for="task-due-date">Hạn chót (Deadline)</label>
+              <input type="datetime-local" id="task-due-date" />
+            </div>
+          </div>
+
+          <!-- Tags Picker -->
+          <div class="form-group">
+            <label>Nhãn (Tags)</label>
+            <div id="task-tags-picker" class="tags-picker"></div>
+          </div>
+
+          <!-- Initial reminder (only when creating a new task) -->
+          <div id="new-task-reminder-row" class="form-grid-2">
+            <div class="form-group">
+              <label for="task-initial-remind">Nhắc việc lúc (tùy chọn)</label>
+              <input type="datetime-local" id="task-initial-remind" />
+            </div>
+            <div class="form-group">
+              <label for="task-initial-channel">Kênh nhắc</label>
+              <select id="task-initial-channel">
+                <option value="web">Thông báo trên Web</option>
+                <option value="email">Email</option>
+              </select>
+            </div>
+          </div>
+        </form>
+
+        <!-- Subtasks & Reminders sections (shown when editing an existing task) -->
+        <div id="task-extras" class="task-extras hidden">
+          <div class="extras-section">
+            <div class="extras-header">
+              <h4>Công việc con (Subtasks)</h4>
+              <span id="subtask-progress-label" class="muted-text">0/0</span>
+            </div>
+            <div id="subtasks-list" class="subtasks-list"></div>
+            <div class="inline-add-row">
+              <input type="text" id="new-subtask-input" placeholder="Thêm công việc con..." maxlength="255" />
+              <button type="button" id="btn-add-subtask" class="btn btn-secondary btn-sm">Thêm</button>
+            </div>
+          </div>
+
+          <div class="extras-section">
+            <div class="extras-header">
+              <h4>Lịch nhắc việc (Reminders)</h4>
+            </div>
+            <div id="task-reminders-list" class="reminders-list"></div>
+            <div class="inline-add-row">
+              <input type="datetime-local" id="new-reminder-time" />
+              <select id="new-reminder-channel" class="select-input">
+                <option value="web">Web</option>
+                <option value="email">Email</option>
+              </select>
+              <button type="button" id="btn-add-reminder" class="btn btn-secondary btn-sm">Đặt nhắc</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button type="button" id="btn-modal-archive" class="btn btn-ghost btn-sm hidden">Lưu trữ</button>
+          <button type="button" id="btn-modal-delete" class="btn btn-danger-ghost btn-sm hidden">Xóa</button>
+        </div>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="task-modal">Hủy</button>
+          <button type="submit" form="task-form" class="btn btn-primary" id="btn-save-task">Lưu công việc</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CATEGORY MODAL ================= -->
+  <div id="category-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+    <div class="modal-backdrop" data-close-modal="category-modal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="category-modal-title">Thêm danh mục</h3>
+        <button type="button" class="icon-btn" data-close-modal="category-modal">&times;</button>
+      </div>
+      <form id="category-form">
+        <div class="modal-body">
+          <input type="hidden" id="category-id" />
+          <div class="form-group">
+            <label for="category-name">Tên danh mục *</label>
+            <input type="text" id="category-name" placeholder="vd: Học tập, Đồ án, Cá nhân..." maxlength="100" required />
+          </div>
+          <div class="form-group">
+            <label for="category-color">Màu hiển thị</label>
+            <div class="color-picker-row">
+              <input type="color" id="category-color" value="#3498db" />
+              <div class="color-swatches" id="color-swatches">
+                <button type="button" class="swatch" data-color="#3b82f6" style="background:#3b82f6"></button>
+                <button type="button" class="swatch" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+                <button type="button" class="swatch" data-color="#10b981" style="background:#10b981"></button>
+                <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b"></button>
+                <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444"></button>
+                <button type="button" class="swatch" data-color="#ec4899" style="background:#ec4899"></button>
+                <button type="button" class="swatch" data-color="#06b6d4" style="background:#06b6d4"></button>
+                <button type="button" class="swatch" data-color="#64748b" style="background:#64748b"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <button type="button" id="btn-delete-category" class="btn btn-danger-ghost btn-sm hidden">Xóa danh mục</button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-secondary" data-close-modal="category-modal">Hủy</button>
+            <button type="submit" class="btn btn-primary">Lưu</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= TAG MODAL ================= -->
+  <div id="tag-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="tag-modal"></div>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3>Thêm nhãn mới</h3>
+        <button type="button" class="icon-btn" data-close-modal="tag-modal">&times;</button>
+      </div>
+      <form id="tag-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="tag-name">Tên nhãn *</label>
+            <input type="text" id="tag-name" placeholder="vd: gấp, backend, thi cử..." maxlength="50" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-secondary" data-close-modal="tag-modal">Hủy</button>
+            <button type="submit" class="btn btn-primary">Tạo nhãn</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= REMINDERS MODAL ================= -->
+  <div id="reminders-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="reminders-modal"></div>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h3>🔔 Lịch nhắc việc</h3>
+        <button type="button" class="icon-btn" data-close-modal="reminders-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="all-reminders-list" class="reminders-list"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-secondary" data-close-modal="reminders-modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS & PROFILE MODAL ================= -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="settings-modal"></div>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h3>⚙️ Cài đặt &amp; Tài khoản</h3>
+        <button type="button" class="icon-btn" data-close-modal="settings-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button type="button" class="modal-tab active" data-settings-tab="preferences">Giao diện</button>
+          <button type="button" class="modal-tab" data-settings-tab="profile">Hồ sơ</button>
+          <button type="button" class="modal-tab" data-settings-tab="password">Đổi mật khẩu</button>
+        </div>
+
+        <!-- Preferences Tab -->
+        <form id="settings-form" class="settings-panel">
+          <div class="form-group">
+            <label for="setting-theme">Chủ đề giao diện</label>
+            <select id="setting-theme">
+              <option value="light">Sáng (Light)</option>
+              <option value="dark">Tối (Dark)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setting-language">Ngôn ngữ</label>
+            <select id="setting-language">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setting-timezone">Múi giờ</label>
+            <select id="setting-timezone">
+              <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (GMT+7)</option>
+              <option value="Asia/Tokyo">Asia/Tokyo (GMT+9)</option>
+              <option value="Asia/Singapore">Asia/Singapore (GMT+8)</option>
+              <option value="UTC">UTC (GMT+0)</option>
+              <option value="America/New_York">America/New_York (GMT-5)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Lưu cài đặt</button>
+        </form>
+
+        <!-- Profile Tab -->
+        <form id="profile-form" class="settings-panel hidden">
+          <div class="form-group">
+            <label>Tên đăng nhập</label>
+            <input type="text" id="profile-username" disabled />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="profile-email" disabled />
+          </div>
+          <div class="form-group">
+            <label for="profile-fullname">Họ và tên</label>
+            <input type="text" id="profile-fullname" maxlength="100" />
+          </div>
+          <div class="form-group">
+            <label for="profile-avatar-url">Ảnh đại diện (URL)</label>
+            <input type="url" id="profile-avatar-url" placeholder="https://..." maxlength="255" />
+          </div>
+          <p class="muted-text" id="profile-last-login"></p>
+          <button type="submit" class="btn btn-primary">Cập nhật hồ sơ</button>
+        </form>
+
+        <!-- Password Tab -->
+        <form id="password-form" class="settings-panel hidden">
+          <div class="form-group">
+            <label for="current-password">Mật khẩu hiện tại</label>
+            <input type="password" id="current-password" required />
+          </div>
+          <div class="form-group">
+            <label for="new-password">Mật khẩu mới</label>
+            <input type="password" id="new-password" minlength="6" required />
+          </div>
+          <div class="form-group">
+            <label for="confirm-password">Nhập lại mật khẩu mới</label>
+            <input type="password" id="confirm-password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Đổi mật khẩu</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
